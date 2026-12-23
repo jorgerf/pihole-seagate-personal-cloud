@@ -1,7 +1,8 @@
 # Build artifacts
 /build/out/
 /build/work/
-/dist/
+/dist/*
+!/dist/README.md
 *.tar.gz
 *.log
 

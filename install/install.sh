@@ -41,6 +41,12 @@ install -m 0755 "$SRC_DIR/dist/php-cgi" "$PREFIX/bin/php-cgi"
 # Config templates
 [[ -f "$SRC_DIR/overlay/etc/pihole/pihole-FTL.conf" ]] && cp -n "$SRC_DIR/overlay/etc/pihole/pihole-FTL.conf" "$PREFIX/etc/pihole/pihole-FTL.conf" || true
 [[ -f "$SRC_DIR/overlay/etc/lighttpd/pihole-admin.conf" ]] && sed "s|__PREFIX__|$PREFIX|g; s|__UI_PORT__|$UI_PORT|g" "$SRC_DIR/overlay/etc/lighttpd/pihole-admin.conf" > "$PREFIX/etc/lighttpd.pihole.conf"
+if [[ -f "$SRC_DIR/overlay/etc/php.ini" ]]; then
+  sed "s|__PREFIX__|$PREFIX|g" "$SRC_DIR/overlay/etc/php.ini" > "$PREFIX/etc/php.ini"
+elif [[ -f "$SRC_DIR/dist/php.ini" ]]; then
+  cp -n "$SRC_DIR/dist/php.ini" "$PREFIX/etc/php.ini"
+fi
+mkdir -p "$PREFIX/var/run/php-sessions" "$PREFIX/var/run/tmp"
 
 # Admin UI assets (user must provide)
 if [[ -d "$SRC_DIR/dist/adminlte" ]]; then

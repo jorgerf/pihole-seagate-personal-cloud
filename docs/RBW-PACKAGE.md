@@ -34,14 +34,90 @@ bash rbw/build/build-rbw.sh
 
 Output: `build/out/pihole-seagate-personal-cloud-<version>-armv7.rbw`
 
-## Install on the NAS
+## Install on the NAS (step by step, test first)
 
-1. Open the Seagate Personal Cloud device manager UI.
-2. Go to the App Manager / install app from file (sideload).
-3. Upload the generated `.rbw`.
-4. After install, SSH into the NAS and copy binaries into `/opt/pihole/bin/`.
-5. Copy Pi-hole AdminLTE web assets to `/data/pihole/www/admin/` and config to `/data/pihole/etc/` (see `docs/INSTALL.md`).
-6. Start/restart the app from the NAS UI or run `/etc/rc.local restart` inside the app context.
+> **No, it is not "just install it like Plex" for a working Pi-hole.** The `.rbw` installs the same way (sideload), but this package is currently a **skeleton**: it does **not** include `pihole-FTL` or `php-cgi` binaries (they must be built for ARMv7 + glibc 2.15) nor the Pi-hole AdminLTE web assets. Installing the RBW now is useful to validate packaging/install on your NAS.
+
+### Phase 1 — Install the package (same as Plex)
+
+1. Build the RBW (on WSL) or use the one already built locally:
+   ```bash
+   bash rbw/build/build-rbw.sh
+   # output: build/out/pihole-seagate-personal-cloud-0.1.0-armv7.rbw
+   ```
+2. Open the Seagate Personal Cloud web manager UI.
+3. Go to **App Manager** → install app manually / from file (sideload).
+4. Upload `pihole-seagate-personal-cloud-0.1.0-armv7.rbw`.
+5. Confirm the app appears as **Pi-hole** (publisher: jorgerf unofficial).
+
+### Phase 2 — Verify the skeleton installed (SSH)
+
+SSH into the NAS as root and check:
+
+```sh
+ls -la /opt/pihole/
+ls -la /opt/pihole/etc/rc.local
+ls -la /data/pihole/
+ls -la /data/pihole/etc/pihole/setupVars.conf
+cat /data/pihole/var/log/app.log
+```
+
+Expected: app files exist under `/opt/pihole`, persistent data/config under `/data/pihole`. `app.log` will mention missing binaries (this is expected at this stage).
+
+You can also test the control script manually:
+
+```sh
+/opt/pihole/etc/rc.local start
+/opt/pihole/etc/rc.local stop
+```
+
+### Phase 3 — Provide the missing components (required for real functionality)
+
+These must be compatible with **ARMv7 (armv7l) + glibc 2.15** (see `docs/DEVICE.md`).
+
+1. **pihole-FTL binary** (DNS engine)
+   - Build with `build/build-ftl-armv7-glibc215.sh` using a glibc-2.15-compatible ARM toolchain, or supply a compatible binary.
+   - Copy to NAS: `/opt/pihole/bin/pihole-FTL` and `chmod +x` it.
+2. **php-cgi binary** (needed for full Admin UI)
+   - Build/provide a compatible `php-cgi` (with sqlite3/pdo_sqlite/json/session/ctype/filter extensions).
+   - Copy to NAS: `/opt/pihole/bin/php-cgi` and `chmod +x` it.
+3. **Pi-hole AdminLTE web UI** (from upstream https://github.com/pi-hole/web, pinned version)
+   - Copy web files to: `/data/pihole/www/admin/`
+4. **Pi-hole scripts** (from upstream https://github.com/pi-hole/pi-hole, pinned version)
+   - Copy/adapt to: `/data/pihole/scripts/` (scripts may need path/initng adaptation).
+5. **Config**
+   - Edit `/data/pihole/etc/pihole/setupVars.conf` (set `PIHOLE_INTERFACE`, upstream DNS).
+   - Check `/data/pihole/etc/lighttpd.pihole.conf` (UI port, default 8088).
+   - Check `/data/pihole/etc/php.ini`.
+
+### Phase 4 — Start and test (before touching router DNS)
+
+```sh
+# Start
+/opt/pihole/etc/rc.local start
+
+# Check processes/logs
+ps | grep -E 'pihole-FTL|lighttpd|php-cgi'
+tail -n 50 /data/pihole/var/log/pihole-FTL.log
+tail -n 50 /data/pihole/var/log/lighttpd-error.log
+
+# Test DNS locally on the NAS (adjust port/command to your FTL build)
+dig @127.0.0.1 example.com
+# or
+nslookup example.com 127.0.0.1
+
+# Test admin UI from your PC
+# http://<NAS_IP>:8088/admin/
+```
+
+Only after DNS works locally on the NAS, change your router/clients DNS to the NAS IP. Keep a rollback: revert router DNS if something fails.
+
+### Phase 5 — Rollback / uninstall
+
+- In the NAS App Manager, stop/remove the Pi-hole app (like any other app).
+- Or manually: `/opt/pihole/etc/rc.local stop`
+- Revert router DNS to previous resolver.
+- App data remains in `/data/pihole` unless you remove it manually.
 
 ## Package format (based on Plex RBW)
 

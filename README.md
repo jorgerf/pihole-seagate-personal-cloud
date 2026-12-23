@@ -49,7 +49,7 @@ The repo includes a Seagate `.rbw` package skeleton (same format used by Plex fo
 bash rbw/build/build-rbw.sh
 ```
 
-Output: `build/out/pihole-seagate-personal-cloud-0.1.0-armv7.rbw`
+Output: `./pihole-seagate-personal-cloud-0.1.0-armv7.rbw` (en la raíz del repo). Usa `OUT_DIR=/ruta bash rbw/build/build-rbw.sh` para otro destino.
 
 ### ¿Es como instalar el de Plex?
 

@@ -8,7 +8,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 RBW_DIR="$ROOT/rbw"
-OUT_DIR="$ROOT/build/out"
+# By default, write the final .rbw to the repository root (same directory as this repo),
+# not to build/out. Override with: OUT_DIR=/some/path bash rbw/build/build-rbw.sh
+OUT_DIR="${OUT_DIR:-$ROOT}"
 STAGE_DIR="$ROOT/build/work/rbw-stage"
 
 VERSION="$(python3 -c "import json; print(json.load(open('$RBW_DIR/package.json'))['version'])")"

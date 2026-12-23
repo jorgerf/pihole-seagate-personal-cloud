@@ -4,6 +4,7 @@
 /dist/*
 !/dist/README.md
 *.tar.gz
+*.rbw
 *.log
 
 # OS/editor

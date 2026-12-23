@@ -28,11 +28,17 @@ Place them on the NAS after install into:
 ## Build the .rbw (WSL/Linux)
 
 ```bash
-cd /mnt/c/Users/<you>/Documents/Proyecto\ predeterminado/pihole-seagate-personal-cloud
+cd /path/to/pihole-seagate-personal-cloud
 bash rbw/build/build-rbw.sh
 ```
 
-Output: `build/out/pihole-seagate-personal-cloud-<version>-armv7.rbw`
+Output: `./pihole-seagate-personal-cloud-<version>-armv7.rbw` (raíz del repo, la misma carpeta donde ejecutas el comando).
+
+Si quieres otro destino:
+
+```bash
+OUT_DIR=/ruta/destino bash rbw/build/build-rbw.sh
+```
 
 ## Install on the NAS (step by step, test first)
 
@@ -43,7 +49,7 @@ Output: `build/out/pihole-seagate-personal-cloud-<version>-armv7.rbw`
 1. Build the RBW (on WSL) or use the one already built locally:
    ```bash
    bash rbw/build/build-rbw.sh
-   # output: build/out/pihole-seagate-personal-cloud-0.1.0-armv7.rbw
+   # output: ./pihole-seagate-personal-cloud-0.1.0-armv7.rbw (raíz del repo)
    ```
 2. Open the Seagate Personal Cloud web manager UI.
 3. Go to **App Manager** → install app manually / from file (sideload).

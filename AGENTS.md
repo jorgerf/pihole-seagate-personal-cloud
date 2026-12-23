@@ -96,7 +96,7 @@ Mark breaking changes with `!` (`feat(rbw)!: ...`) and a
 
 ## Branches and releases
 
-- `master` is the trunk; use short-lived branches for risky work.
+- `main` is the trunk; use short-lived branches for risky work.
 - Bump the version in `rbw/package.json` and update docs/changelog when
   packaging.
 - Tag tested releases `vX.Y.Z` and attach the `.rbw` to the GitHub release

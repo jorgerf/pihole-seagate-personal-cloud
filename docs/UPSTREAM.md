@@ -10,29 +10,28 @@ Pi-hole is split across multiple upstream repositories, each with its own versio
 - **Web Admin UI (AdminLTE):** https://github.com/pi-hole/web
 - **Core scripts (`pihole`, gravity, etc.):** https://github.com/pi-hole/pi-hole
 
-A single fork would not represent the full system. This port needs to combine specific compatible versions of those components and add device-specific packaging (initng, RBW app package, glibc-2.15 build constraints).
+A single fork would not represent the full system. This port combines specific compatible versions of those components and adds device-specific packaging (Rainbow `.rbw` app package).
 
 ## What this repo contains
 
-- Original install/start/stop scripts and config templates for this NAS.
-- Build scaffold to cross-compile FTL for ARMv7/glibc 2.15.
-- RBW packaging skeleton for Seagate Personal Cloud app installation.
+- Original start/stop scripts, config templates and RBW metadata for this NAS.
+- `rbw/build/fetch-ftl.sh` and `rbw/build/fetch-web.sh`: SHA256-pinned fetchers for the official upstream artifacts.
+- `rbw/build/build-rbw.sh`: reproducible `.rbw` builder with `root/root` permissions.
+- Historical v5 / manual-install scaffolding (`build/`, `overlay/`, `install/`) kept for reference.
 
-## What must come from upstream (or be built from upstream)
+## Upstream artifacts used by the current RBW (v0.2.1)
 
-When building a working package, fetch/bundle these from upstream and record the exact versions/commits used:
-
-| Component | Upstream | Recommended pinning |
-|---|---|---|
-| pihole-FTL | https://github.com/pi-hole/FTL | Pin to a release tag or commit SHA (set `FTL_REF` in `build/build-ftl-armv7-glibc215.sh`) |
-| AdminLTE web UI | https://github.com/pi-hole/web | Pin to a release tag/commit matching the FTL/API version |
-| Pi-hole scripts | https://github.com/pi-hole/pi-hole | Pin to a release tag/commit; expect manual adaptation for initng/BusyBox/paths |
+| Component | Upstream | Pinned version | SHA256 |
+|---|---|---|---|
+| pihole-FTL (ARMv7 static-pie, DNS + CivetWeb + API) | https://github.com/pi-hole/FTL/releases/tag/v6.9.1 | `v6.9.1` (`pihole-FTL-armv7`) | `8f904043285c9efb0cea27dc25ed8434fe403df308c46c535b32f88207d958e0` |
+| Admin Web UI assets (`*.lp`, JS/CSS, vendor) | https://github.com/pi-hole/web/releases/tag/v6.6.2 | `v6.6.2` | `5efa8fbefe5bcb88b0d96a1c713088ff111e4e201a9184d55ef673b34675973e` |
+| Version pairing reference (Core scripts) | https://github.com/pi-hole/pi-hole/releases/tag/v6.7 | `v6.7` (used as FTL v6.9.1 compatibility reference; core scripts not bundled) | — |
 
 ## Version compatibility
 
-FTL, web, and core scripts are version-coupled by Pi-hole releases. Use matching release tags (from the same Pi-hole release) to avoid API/UI mismatches. Document the exact tags/SHAs in the release notes when producing a build.
+FTL and web assets are version-coupled by Pi-hole releases. FTL v6.9.1 release notes specify Core v6.7; the matching `pi-hole/web` tag is v6.6.2. Keep these pins in sync when upgrading.
 
 ## Licenses
 
 - This repository's original scripts/templates: see `LICENSE` (MIT).
-- Pi-hole upstream components keep their upstream licenses (EUPL-1.2 for the Pi-hole repos). When you download/build/bundle upstream code or binaries, comply with those licenses and include the corresponding notices.
+- Pi-hole upstream components keep their upstream licenses (EUPL-1.2 for the Pi-hole repos). `LICENSE` from `pi-hole/web` is included in the bundled UI assets. When you download/build/bundle upstream code or binaries, comply with those licenses and include the corresponding notices.

@@ -16,9 +16,9 @@ This repository is an **experimental, unofficial** packaging/porting effort to r
 
 ## Key finding: Pi-hole v6 avoids the glibc 2.15 / PHP problem
 
-The official **pihole-FTL v6.9.1 ARMv7** release binary (`pihole-FTL-armv7`) is **static-pie linked**: no dynamic libraries, no `GLIBC_*` version requirements. It also embeds its **own web server (CivetWeb) and the full v6 Admin UI/API**, so **PHP and lighttpd are not needed**.
+The official **pihole-FTL v6.9.1 ARMv7** release binary (`pihole-FTL-armv7`) is **static-pie linked**: no dynamic libraries, no `GLIBC_*` version requirements. It includes its **own web server (CivetWeb) and API**, so **PHP and lighttpd are not needed**. The static Admin UI files (`*.lp`, JS/CSS, vendor assets) come from the official `pi-hole/web` v6.6.2 release and are served from `/var/www/html/admin` inside the chroot.
 
-The RBW package therefore bundles that pinned official binary (SHA256-verified by `rbw/build/fetch-ftl.sh`) and runs inside Rainbow's chroot over the `trusty-lamp` rootfs.
+The RBW package bundles both pinned upstream artifacts (SHA256-verified by `rbw/build/fetch-ftl.sh` and `rbw/build/fetch-web.sh`) and runs inside Rainbow's chroot over the `trusty-lamp` rootfs.
 
 Remaining work: create/populate the gravity database for real ad blocking, and move DNS from the safe test port 5354 to 53 once verified.
 
@@ -33,14 +33,14 @@ Remaining work: create/populate the gravity database for real ad blocking, and m
 
 ## RBW app package (Seagate Personal Cloud)
 
-The `.rbw` package installs like Plex (App Manager → install from file). Since v0.2.0 it bundles the official static ARMv7 `pihole-FTL` v6.9.1 binary with the embedded web UI.
+The `.rbw` package installs like Plex (App Manager → install from file). Since v0.2.1 it bundles the official static ARMv7 `pihole-FTL` v6.9.1 binary **and** the official `pi-hole/web` v6.6.2 Admin UI assets.
 
 ```bash
 # from WSL (Ubuntu) in this repo
 bash rbw/build/build-rbw.sh
 ```
 
-Output: `./pihole-seagate-personal-cloud-0.2.0-armv7.rbw` (raíz del repo). Usa `OUT_DIR=/ruta bash rbw/build/build-rbw.sh` para otro destino.
+Output: `./pihole-seagate-personal-cloud-0.2.1-armv7.rbw` (raíz del repo). Usa `OUT_DIR=/ruta bash rbw/build/build-rbw.sh` para otro destino.
 
 - Web UI: `http://<NAS>:8088/admin/`
 - DNS (initial safe test port): `<NAS>:5354` (53 free to be configured later)
@@ -52,8 +52,8 @@ Pasos detallados: **`docs/RBW-PACKAGE.md`**.
 ## Status
 
 - ✅ `.rbw` installs and starts via Rainbow (`depends: com.ubuntu.trusty-lamp-1.0`, `com.nasos.unicorn_api-7.0.0`), official Pi-hole icon.
-- ✅ Official static-pie `pihole-FTL` v6.9.1 ARMv7 bundled (embedded DNS + web UI + API, no PHP/lighttpd needed).
-- ⏳ Verify FTL starts on kernel 3.10, populate `gravity.db` for blocking, then switch DNS port 5354 → 53.
+- ✅ Official static-pie `pihole-FTL` v6.9.1 ARMv7 + official `pi-hole/web` v6.6.2 Admin UI assets bundled (no PHP/lighttpd needed). FTL confirmed running on kernel 3.10.72 (`v6.9.1`).
+- ⏳ Verify Admin UI loads, populate `gravity.db` for blocking, then switch DNS port 5354 → 53.
 
 Older docs (`docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `build/`) describe the initial v5/manual-install approach (PHP + lighttpd + cross-compile) kept for reference.
 

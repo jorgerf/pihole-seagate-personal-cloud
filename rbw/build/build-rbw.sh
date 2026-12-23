@@ -3,7 +3,8 @@ set -euo pipefail
 
 # Builds a Seagate Personal Cloud .rbw package.
 # Bundles the official static-pie pihole-FTL ARMv7 binary (v6.9.1), which includes
-# its own DNS server, embedded web UI and API (no PHP/lighttpd needed).
+# its own DNS server, CivetWeb web server and API, plus the official v6.6.2
+# Admin Web UI assets from pi-hole/web (no PHP/lighttpd needed).
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 RBW_DIR="$ROOT/rbw"
@@ -20,17 +21,20 @@ VERSION="$(python3 -c "import json; print(json.load(open('$RBW_DIR/package.json'
 ARCH="$(python3 -c "import json; print(json.load(open('$RBW_DIR/package.json'))['architecture'])")"
 NAME="pihole-seagate-personal-cloud-${VERSION}-${ARCH}.rbw"
 
-# Fetch/cached official ARMv7 pihole-FTL (SHA256-verified)
+# Fetch/cached official ARMv7 pihole-FTL and Admin Web UI (SHA256-verified)
 bash "$RBW_DIR/build/fetch-ftl.sh"
+bash "$RBW_DIR/build/fetch-web.sh"
 
 rm -rf "$STAGE_BASE"
 mkdir -p "$STAGE_DIR" "$OUT_DIR" "$CONTENT_TMP"
 
 # Build content.tar.gz
 cp -a "$RBW_DIR/content/." "$CONTENT_TMP/"
-mkdir -p "$CONTENT_TMP/opt/pihole/bin" "$CONTENT_TMP/opt/pihole/share"
+mkdir -p "$CONTENT_TMP/opt/pihole/bin" "$CONTENT_TMP/opt/pihole/share" "$CONTENT_TMP/var/www/html"
 cp "${FTL_CACHE_DIR:-$ROOT/build/work/ftl}/pihole-FTL-armv7" "$CONTENT_TMP/opt/pihole/bin/pihole-FTL"
 cp "$CONTENT_TMP/etc/pihole/pihole.toml" "$CONTENT_TMP/opt/pihole/share/pihole.toml"
+# FTL v6 serves the web UI from webserver.paths.webroot + webhome (/var/www/html/admin/)
+cp -a "${WEB_CACHE_DIR:-$ROOT/build/work/web}/admin" "$CONTENT_TMP/var/www/html/admin"
 
 # Normalize permissions/ownership to match the Plex RBW layout (root/root, 755 dirs, 644 files)
 find "$CONTENT_TMP" -type d -exec chmod 755 {} +

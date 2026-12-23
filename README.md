@@ -1,0 +1,63 @@
+# Pi-hole for Seagate Personal Cloud (experimental port)
+
+This repository is an **experimental, unofficial** porting effort to run **Pi-hole (full, with web UI)** on the **Seagate Personal Cloud** (Marvell Armada 370, ARMv7).
+
+> ⚠️ Not supported by Pi-hole or Seagate. Use at your own risk. This NAS is EOL and its firmware is a proprietary embedded Linux; a wrong change can break DNS or the device.
+
+## Target device (confirmed)
+
+- Device: Seagate Personal Cloud
+- CPU: Marvell Armada 370, `armv7l` (ARMv7)
+- Kernel: `3.10.72` (2019 build)
+- Userspace: glibc `2.15` (`ld-linux.so.3`), BusyBox
+- Init: `initng` (no systemd)
+- Available tools: `bash`, `lighttpd`, `sqlite3`, `curl`, `wget`, `cron/crond`
+- Missing for stock Pi-hole: `php`/`php-cgi`, `dnsmasq` (FTL provides DNS), Pi-hole installer assumptions (Debian-like layout)
+
+## Why this is not a simple port
+
+Pi-hole is a system of components, not a single binary:
+- **pihole-FTL** (DNS + API) — needs an ARMv7 build compatible with **glibc 2.15** (official prebuilt binaries may require a newer glibc).
+- **Web UI (AdminLTE) + API backend** — requires **PHP** behind `lighttpd`.
+- **Installer/scripts** — assume a supported distro, `systemd`, and standard paths.
+- **Boot integration** — must be wired into `initng` on this NAS.
+
+## Recommended approach
+
+1. Cross-compile `pihole-FTL` on a Linux x86_64 host (WSL2 works) using an ARMv7 toolchain targeting glibc 2.15 (or as close/compatible as possible).
+2. Provide a compatible `php-cgi` (or a static build) for ARMv7/glibc 2.15.
+3. Install Pi-hole files into a NAS-local prefix (default: `/media/internal_1/pihole`) to avoid filling the small root filesystem.
+4. Configure `lighttpd` + `php-cgi` for the Admin UI.
+5. Add an `initng` service to start FTL on boot.
+6. Keep the stock NAS DNS/services intact where possible; bind Pi-hole carefully.
+
+## Repository layout
+
+- `docs/` — device notes, architecture, troubleshooting
+- `build/` — build scripts (cross-compile FTL, package artifacts)
+- `install/` — on-device install scripts (manual, no official installer)
+- `overlay/` — config templates (`lighttpd`, initng, pihole)
+- `scripts/` — helper scripts (backup/restore, health checks)
+
+## Status
+
+This repo currently provides the **porting plan, build scaffolding, and install/config templates**. It does **not** ship Pi-hole/FTL/PHP binaries. You must build or supply compatible binaries for this exact target.
+
+## Quick start (developer machine, WSL)
+
+```bash
+# from WSL (Ubuntu) in this repo
+./build/build-ftl-armv7-glibc215.sh
+```
+
+Then copy the produced artifacts to the NAS and run the on-device installer (see `docs/INSTALL.md`).
+
+## Safety notes
+
+- Back up your NAS config before changing DNS/web services.
+- Do not expose the admin UI to the internet.
+- Prefer running Pi-hole on a supported device (Raspberry Pi/mini PC/VM/Docker) and point the router DNS there. This repo exists for users who specifically want to attempt a NAS port.
+
+## License
+
+This project contains only original scripts/config/templates. Pi-hole components retain their upstream licenses when downloaded/built.

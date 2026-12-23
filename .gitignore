@@ -1,0 +1,12 @@
+# Build artifacts
+/build/out/
+/build/work/
+/dist/
+*.tar.gz
+*.log
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

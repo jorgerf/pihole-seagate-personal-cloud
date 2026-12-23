@@ -86,6 +86,7 @@ INSERT INTO "info" VALUES('version','21');
     failed = restoration failed due to no backup
     other string = restoration successful with the string being the backup file used */
 INSERT INTO "info" VALUES('gravity_restored','false');
+INSERT INTO "info" VALUES('updated', CAST(strftime('%s','now') AS INTEGER));
 
 CREATE TABLE domainlist_by_group
 (

@@ -9,7 +9,8 @@
 - v0.2.0 served CivetWeb's 404 on `/admin/` because FTL v6 reads the static UI files from disk (`webserver.paths.webroot` = `/var/www/html`, `webserver.paths.webhome` = `/admin/`).
 - v0.2.1 fixes this by bundling the official **`pi-hole/web` v6.6.2** assets (SHA256-verified by `rbw/build/fetch-web.sh`) into `/var/www/html/admin` inside the chroot. No PHP or lighttpd is needed.
 - v0.2.2 configures DNS on port 53 and the web UI on port 8088 (`webroot = /var/www/html`, `webhome = /admin/` under `[webserver.paths]`).
-- v0.2.3 bundles a pre-built `gravity.db` (official Pi-hole v6 schema + initial blocklist of 6 ad domains) at `/opt/pihole/share/gravity.db`; `post-install` and `rc.local` copy it to `/data/pihole/etc/pihole/gravity.db` on first start.
+- v0.2.4 bundles a pre-built `gravity.db` (official Pi-hole v6 schema + initial blocklist of 6 ad domains) at `/opt/pihole/share/gravity.db`; `post-install` and `rc.local` copy it to `/data/pihole/etc/pihole/gravity.db` on first start.
+- v0.2.4 seeds the `info` table (`updated`) in the pre-built `gravity.db`, so FTL stops logging `gravity_updated()` SQL errors every second.
 
 ## Next work
 (none; verify on device: UI at `http://<NAS>:8088/admin/`, DNS on port 53, blocklist via nslookup)

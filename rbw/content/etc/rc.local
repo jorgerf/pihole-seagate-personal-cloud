@@ -24,11 +24,11 @@ startme() {
   fi
   # Ensure gravity.db exists before starting FTL (otherwise it logs errors every second)
   GRAVITY_DB="$DATA_HOME/etc/pihole/gravity.db"
-  if [ ! -f "$GRAVITY_DB" ] && [ -f "$APP_HOME/share/gravity-schema.sql" ] && command -v sqlite3 >/dev/null 2>&1; then
+  if [ ! -f "$GRAVITY_DB" ] && [ -f "$APP_HOME/share/gravity.db" ]; then
     mkdir -p "$(dirname "$GRAVITY_DB")"
-    sqlite3 "$GRAVITY_DB" < "$APP_HOME/share/gravity-schema.sql"
+    cp "$APP_HOME/share/gravity.db" "$GRAVITY_DB"
     chmod 644 "$GRAVITY_DB" 2>/dev/null || true
-    echo "Created gravity database: $GRAVITY_DB"
+    echo "Copied gravity database: $GRAVITY_DB"
   fi
   if [ -f "$FTL_PID" ] && kill -0 "$(cat "$FTL_PID")" 2>/dev/null; then
     echo "pihole-FTL already running (PID $(cat "$FTL_PID"))"

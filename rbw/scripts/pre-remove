@@ -1,2 +1,32 @@
 #!/bin/sh
+set -e
+
+DATA_HOME="/data/pihole"
+APP_HOME="/opt/pihole"
+FTL_PID="$DATA_HOME/var/run/pihole-FTL.pid"
+
+echo "Stopping Pi-hole FTL before removal..."
+
+# Stop FTL if running
+if [ -f "$FTL_PID" ]; then
+  pid="$(cat "$FTL_PID" 2>/dev/null)"
+  if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+    kill "$pid" 2>/dev/null || true
+    sleep 1
+    kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true
+  fi
+  rm -f "$FTL_PID"
+fi
+
+# Also try rc.local stop if available
+if [ -x /etc/rc.local ]; then
+  /etc/rc.local stop 2>/dev/null || true
+fi
+
+# Full cleanup: remove gravity.db (+wal/shm), FTL database, macvendor db,
+# logs and runtime files; also remove the chroot config and config_backups.
+rm -rf "$DATA_HOME/etc/pihole" "$DATA_HOME/var/log" "$DATA_HOME/var/run" /etc/pihole/pihole.toml /etc/pihole/pihole.toml.broken /etc/pihole/config_backups 2>/dev/null || true
+
+echo "Pi-hole FTL stopped and data cleaned up."
+
 exit 0

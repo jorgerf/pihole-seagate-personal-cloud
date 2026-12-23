@@ -19,7 +19,7 @@ A single fork would not represent the full system. This port combines specific c
 - `rbw/build/build-rbw.sh`: reproducible `.rbw` builder with `root/root` permissions.
 - Historical v5 / manual-install scaffolding (`build/`, `overlay/`, `install/`) kept for reference.
 
-## Upstream artifacts used by the current RBW (v0.2.1)
+## Upstream artifacts used by the current RBW (v0.2.3)
 
 | Component | Upstream | Pinned version | SHA256 |
 |---|---|---|---|
@@ -30,6 +30,8 @@ A single fork would not represent the full system. This port combines specific c
 ## Version compatibility
 
 FTL and web assets are version-coupled by Pi-hole releases. FTL v6.9.1 release notes specify Core v6.7; the matching `pi-hole/web` tag is v6.6.2. Keep these pins in sync when upgrading.
+
+Pre-built `gravity.db`: official Pi-hole v6 schema (`advanced/Templates/gravity.db.sql` from the Pi-hole v6.7 repo) plus the initial blocklist of 6 ad domains; bundled at `/opt/pihole/share/gravity.db`.
 
 ## Licenses
 

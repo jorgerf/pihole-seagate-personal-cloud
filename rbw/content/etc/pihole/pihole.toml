@@ -5,11 +5,15 @@
 [dns]
   port = 53
   upstreams = ["1.1.1.1", "8.8.8.8"]
-  upstreams = ["1.1.1.1", "8.8.8.8"]
   CNAMEdeepInspect = false
 
 [webserver]
   port = "8088"
+  serve_all = false
+
+[webserver.paths]
+  webroot = "/var/www/html"
+  webhome = "/admin/"
 
 [files]
   database = "/data/pihole/etc/pihole/pihole-FTL.db"

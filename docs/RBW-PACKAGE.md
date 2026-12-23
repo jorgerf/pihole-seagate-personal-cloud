@@ -7,32 +7,34 @@ This repo can produce a `.rbw` app package for Seagate Personal Cloud (the same 
 - Installs an app named **Pi-hole** (`com.jorgerf.pihole`).
 - Provides a start/stop script at `/etc/rc.local` inside the app.
 - Uses `/data/pihole` for persistent config/data.
-- Exposes the admin UI port (default `8088`) as `WEB_UI`.
+- Exposes the admin UI port (8088) as `WEB_UI`.
+- Bundles a pre-built `gravity.db` (official Pi-hole v6 schema + initial blocklist) so no manual DB population is needed.
 
-## Official components bundled (v0.2.1+)
+## Official components bundled (v0.2.3+)
 
 - `rbw/build/fetch-ftl.sh` downloads and SHA256-verifies the official **`pihole-FTL-armv7` v6.9.1** release from `pi-hole/FTL`:
-  - ELF32 ARM EABI5 hard-float, **static-pie linked** → no `NEEDED` libraries, no `GLIBC_*` version requirement (works on kernel 3.10.72 despite host glibc 2.15 / chroot glibc 2.19).
+  - ELF32 ARM EABI5 hard-float, **static-pie linked** (no `NEEDED` libraries, no `GLIBC_*` version requirement; works on kernel 3.10.72 despite host glibc 2.15 / chroot glibc 2.19).
   - Provides DNS (embedded dnsmasq), the CivetWeb web server and the v6 API.
 - `rbw/build/fetch-web.sh` downloads and SHA256-verifies the official **`pi-hole/web` v6.6.2** Admin UI assets (`*.lp`, JS/CSS, images, vendor) into `/var/www/html/admin` inside the chroot. **FTL v6 does not embed the static UI files**: without them CivetWeb returns `Error 404: Not Found`.
+- Pre-built `gravity.db` (official Pi-hole v6 schema + initial blocklist of 6 ad domains) at `/opt/pihole/share/gravity.db`.
 - **No PHP, no php-cgi, no lighttpd needed.**
 
 Config lives at `/etc/pihole/pihole.toml` inside the chroot (from `rbw/content/etc/pihole/pihole.toml`); persistent DB/logs live under `/data/pihole` (= `<app>.data/` on the host).
 
-Default ports for first test:
+Default ports:
 - Web UI: **8088** (`http://<NAS_IP>:8088/admin/`)
-- DNS: **5354** (53 reserved for NAS; 5353 used by avahi mDNS)
+- DNS: **53** (set via `[dns] port = 53` in the config)
 
 ## Build the .rbw (WSL/Linux)
 
 ```bash
-cd /path/to/pihole-seagate-personal-cloud
+cd /path/to/pihole-segate-personal-cloud
 bash rbw/build/build-rbw.sh
 ```
 
-Output: `./pihole-seagate-personal-cloud-<version>-armv7.rbw` (raíz del repo, la misma carpeta donde ejecutas el comando).
+Output: `./pihole-segate-personal-cloud-<version>-armv7.rbw` (same folder as the command).
 
-Si quieres otro destino:
+If you want another destination:
 
 ```bash
 OUT_DIR=/ruta/destino bash rbw/build/build-rbw.sh
@@ -40,16 +42,16 @@ OUT_DIR=/ruta/destino bash rbw/build/build-rbw.sh
 
 ## Install on the NAS (step by step, test first)
 
-### Phase 1 — Install the package (same as Plex)
+### Phase 1 -- Install the package (same as Plex)
 
 1. Build the RBW on WSL (downloads and verifies `pihole-FTL-armv7` v6.9.1):
    ```bash
    bash rbw/build/build-rbw.sh
-   # output: ./pihole-seagate-personal-cloud-0.2.1-armv7.rbw (raíz del repo)
+   # output: ./pihole-segate-personal-cloud-0.2.3-armv7.rbw (same folder as the command)
    ```
 2. Open the Seagate Personal Cloud web manager UI.
-3. Go to **App Manager** → install app manually / from file (sideload).
-4. Upload `pihole-seagate-personal-cloud-0.2.1-armv7.rbw`.
+3. Go to **App Manager** install app manually / from file (sideload).
+4. Upload `pihole-segate-personal-cloud-0.2.3-armv7.rbw`.
 
 Optional pre-check of the static binary on the NAS before installing:
 
@@ -57,11 +59,11 @@ Optional pre-check of the static binary on the NAS before installing:
 chmod +x /tmp/pihole-FTL-armv7 && /tmp/pihole-FTL-armv7 --version
 ```
 
-### Phase 2 — Verify FTL is running (via chroot)
+### Phase 2 -- Verify FTL is running (via chroot)
 
 ```sh
-APP=$(ls -d /media/internal_1/rainbow/pihole-* | grep -v '\.data$' | head -1)
-DATA=$(ls -d /media/internal_1/rainbow/pihole-*.data | head -1)
+APP=/media/internal_1/rainbow/pihole-<hash>
+DATA=/media/internal_1/rainbow/pihole-<hash>.data
 chroot "$APP" /etc/rc.local start
 chroot "$APP" /bin/bash -c 'ps | grep pihole-FTL | grep -v grep'
 cat "$DATA/pihole/var/log/app.log"
@@ -69,25 +71,23 @@ tail -n 40 "$DATA/pihole/var/log/FTL-stdout.log"
 tail -n 40 "$DATA/pihole/var/log/FTL.log"
 ```
 
-Note: `/data/pihole` inside the chroot = `$DATA/pihole` on the host.
-
-### Phase 3 — Test DNS and UI (before touching router DNS)
+### Phase 3 -- Test DNS and UI
 
 ```sh
-# DNS on the safe test port 5354
-nslookup example.com 127.0.0.1:5354 2>/dev/null || host -p 5354 example.com 127.0.0.1
+# DNS on port 53
+nslookup example.com 127.0.0.1
 ```
 
 From your PC, open `http://<NAS_IP>:8088/admin/`.
 
-Only after DNS and UI work, populate `gravity.db` for blocking and change `[dns] port` from `5354` to `53` in `/etc/pihole/pihole.toml` inside the chroot (or update `rbw/content/etc/pihole/pihole.toml` and rebuild), then point your router/clients DNS at the NAS. Keep a rollback: revert router DNS if something fails.
+The gravity.db is pre-bundled (official v6 schema + initial blocklist), so blocking works without manual population.
 
-### Phase 5 — Rollback / uninstall
+### Phase 5 -- Rollback / uninstall
 
 - In the NAS App Manager, stop/remove the Pi-hole app (like any other app).
-- Or manually: `/opt/pihole/etc/rc.local stop`
+- Or manually: `/etc/rc.local stop`
+- Uninstall also cleans gravity.db, logs, runtime and config (see `scripts/pre-remove`).
 - Revert router DNS to previous resolver.
-- App data remains in `/data/pihole` unless you remove it manually.
 
 ## How Rainbow installs a package (important)
 
@@ -110,7 +110,7 @@ Therefore `depends` **must include a base rootfs package** providing `/bin/sh`, 
 
 ## App icons
 
-The RBW uses `resources/icons/icon-20.png`, `icon-50.png`, `icon-80.png` (declared in `package-extra.json`). For this project they are generated from the **official Pi-hole favicon** (`pi-hole/web`, `img/favicons/android-chrome-192x192.png`, git blob `74da2e5dd84f1e25423519587659aaf7f07cc1cc`) by `rbw/build/fetch-official-icons.py`:
+The RBW uses `resources/icons/icon-20.png`, `icon-50.png`, `icon-80.png` (declared in `package-extra.json`). For this project they are generated from the **official Pi-hole favicon** (`pi-hole/web`, `img/favicons/android-chrome-192x192.png`, git blob `74da2e5dd84f1e254235895d67e34675973e`) by `rbw/build/fetch-official-icons.py`:
 
 ```bash
 python3 rbw/build/fetch-official-icons.py

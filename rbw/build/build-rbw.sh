@@ -35,8 +35,10 @@ cp "${FTL_CACHE_DIR:-$ROOT/build/work/ftl}/pihole-FTL-armv7" "$CONTENT_TMP/opt/p
 cp "$CONTENT_TMP/etc/pihole/pihole.toml" "$CONTENT_TMP/opt/pihole/share/pihole.toml"
 # FTL v6 serves the web UI from webserver.paths.webroot + webhome (/var/www/html/admin/)
 cp -a "${WEB_CACHE_DIR:-$ROOT/build/work/web}/admin" "$CONTENT_TMP/var/www/html/admin"
-# Gravity DB schema + initial blocklist, used by post-install / rc.local
+# Gravity DB schema + pre-built database (official Pi-hole v6 schema + initial
+# blocklist), used by post-install / rc.local
 cp "$RBW_DIR/build/gravity-schema.sql" "$CONTENT_TMP/opt/pihole/share/gravity-schema.sql"
+cp "$RBW_DIR/build/gravity.db" "$CONTENT_TMP/opt/pihole/share/gravity.db"
 
 # Normalize permissions/ownership to match the Plex RBW layout (root/root, 755 dirs, 644 files)
 find "$CONTENT_TMP" -type d -exec chmod 755 {} +

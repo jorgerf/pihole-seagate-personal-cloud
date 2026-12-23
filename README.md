@@ -2,7 +2,7 @@
 
 This repository is an **experimental, unofficial** packaging/porting effort to run **Pi-hole (full, with web UI)** on the **Seagate Personal Cloud** (Marvell Armada 370, ARMv7).
 
-> ⚠️ Not supported by Pi-hole or Seagate. Use at your own risk. This NAS is EOL and its firmware is a proprietary embedded Linux; a wrong change can break DNS or the device.
+> Not supported by Pi-hole or Seagate. Use at your own risk. This NAS is EOL and its firmware is a proprietary embedded Linux; a wrong change can break DNS or the device.
 
 ## Target device (confirmed)
 
@@ -20,40 +20,41 @@ The official **pihole-FTL v6.9.1 ARMv7** release binary (`pihole-FTL-armv7`) is 
 
 The RBW package bundles both pinned upstream artifacts (SHA256-verified by `rbw/build/fetch-ftl.sh` and `rbw/build/fetch-web.sh`) and runs inside Rainbow's chroot over the `trusty-lamp` rootfs.
 
-Remaining work: create/populate the gravity database for real ad blocking, and move DNS from the safe test port 5354 to 53 once verified.
+The package is self-contained: a pre-built `gravity.db` (official Pi-hole v6 schema + initial blocklist of 6 ad domains) is bundled in `/opt/pihole/share/gravity.db` and copied to `/data/pihole/etc/pihole/gravity.db` on install/start. DNS listens on port 53 and the web UI on port 8088 at `/admin/`.
 
 ## Repository layout
 
-- `docs/` — device notes, architecture, upstream/source policy, RBW packaging
-- `build/` — build scripts (cross-compile FTL, package artifacts)
-- `install/` — on-device manual install script (alternative to RBW)
-- `overlay/` — config templates (`lighttpd`, initng, pihole, php.ini)
-- `rbw/` — Seagate Personal Cloud `.rbw` app package skeleton + build script
-- `scripts/` — helper scripts (start/stop, watchdog, rollback)
+- `docs/` device notes, architecture, upstream/source policy, RBW packaging
+- `build/` build scripts (cross-compile FTL, package artifacts)
+- `install/` on-device manual install script (alternative to RBW)
+- `overlay/` config templates (`lighttpd`, initng, pihole, php.ini)
+- `rbw/` Seagate Personal Cloud `.rbw` app package skeleton + build script
+- `scripts/` helper scripts (start/stop, watchdog, rollback)
 
 ## RBW app package (Seagate Personal Cloud)
 
-The `.rbw` package installs like Plex (App Manager → install from file). Since v0.2.1 it bundles the official static ARMv7 `pihole-FTL` v6.9.1 binary **and** the official `pi-hole/web` v6.6.2 Admin UI assets.
+The `.rbw` package installs like Plex (App Manager install from file). Since v0.2.1 it bundles the official static ARMv7 `pihole-FTL` v6.9.1 binary **and** the official `pi-hole/web` v6.6.2 Admin UI assets.
 
 ```bash
 # from WSL (Ubuntu) in this repo
 bash rbw/build/build-rbw.sh
 ```
 
-Output: `./pihole-seagate-personal-cloud-0.2.1-armv7.rbw` (raíz del repo). Usa `OUT_DIR=/ruta bash rbw/build/build-rbw.sh` para otro destino.
+Output: `./pihole-segate-personal-cloud-0.2.3-armv7.rbw` (same folder where you run the command). Use `OUT_DIR=/ruta bash rbw/build/build-rbw.sh` for another destination.
 
 - Web UI: `http://<NAS>:8088/admin/`
-- DNS (initial safe test port): `<NAS>:5354` (53 free to be configured later)
+- DNS: `<NAS>:53`
 - Config: `/etc/pihole/pihole.toml` inside the chroot (installed from `rbw/content/etc/pihole/pihole.toml`)
 - Persistent data: `/data/pihole` inside the chroot = `<app>.data/` on the host
+- Uninstall (`pre-remove` script) removes gravity.db, logs, runtime and config.
 
 Pasos detallados: **`docs/RBW-PACKAGE.md`**.
 
 ## Status
 
-- ✅ `.rbw` installs and starts via Rainbow (`depends: com.ubuntu.trusty-lamp-1.0`, `com.nasos.unicorn_api-7.0.0`), official Pi-hole icon.
-- ✅ Official static-pie `pihole-FTL` v6.9.1 ARMv7 + official `pi-hole/web` v6.6.2 Admin UI assets bundled (no PHP/lighttpd needed). FTL confirmed running on kernel 3.10.72 (`v6.9.1`).
-- ⏳ Verify Admin UI loads, populate `gravity.db` for blocking, then switch DNS port 5354 → 53.
+- `.rbw` installs and starts via Rainbow (`depends: com.ubuntu.trusty-lamp-1.0`, `com.nasos.unicorn_api-7.0.0`), official Pi-hole icon.
+- Official static-pie `pihole-FTL` v6.9.1 ARMv7 + official `pi-hole/web` v6.6.2 Admin UI assets bundled (no PHP/lighttpd needed). FTL confirmed running on kernel 3.10.72 (`v6.9.1`).
+- Admin UI loads at `http://<NAS>:8088/admin/`; DNS on port 53; blocking works via the pre-built gravity.db (6 initial ad domains).
 
 Older docs (`docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `build/`) describe the initial v5/manual-install approach (PHP + lighttpd + cross-compile) kept for reference.
 

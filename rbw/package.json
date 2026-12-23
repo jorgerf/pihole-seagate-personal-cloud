@@ -1,7 +1,7 @@
 {
   "type": "application",
   "id": "com.jorgerf.pihole",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "architecture": "armv7",
   "depends": [
     "com.ubuntu.trusty-lamp-1.0",

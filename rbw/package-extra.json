@@ -8,10 +8,10 @@
   "categories": [],
   "publisher_contact": "https://github.com/jorgerf/pihole-seagate-personal-cloud",
   "change_log": {
-    "en": "Experimental initial packaging for Seagate Personal Cloud (ARMv7, glibc 2.15)."
+    "en": "Bundled official pihole-FTL v6.9.1 (static ARMv7) with embedded web UI and API. DNS on test port 5354, UI on port 8088."
   },
   "description_long": {
-    "en": "Experimental unofficial port of Pi-hole for Seagate Personal Cloud. Provides DNS blocking (pihole-FTL) and Admin UI (lighttpd + php-cgi). Requires binaries built for ARMv7/glibc 2.15. Not supported by Pi-hole or Seagate."
+    "en": "Experimental unofficial port of Pi-hole v6 for Seagate Personal Cloud. Bundles the official static-pie ARMv7 pihole-FTL binary (v6.9.1) with its embedded web UI and API, so no PHP or lighttpd is required. DNS initially listens on test port 5354 and the web UI on port 8088/admin/. Not supported by Pi-hole or Seagate."
   },
   "website_url": "https://github.com/jorgerf/pihole-seagate-personal-cloud",
   "privacy_url": "",

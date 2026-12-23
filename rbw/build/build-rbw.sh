@@ -2,9 +2,8 @@
 set -euo pipefail
 
 # Builds a Seagate Personal Cloud .rbw package.
-# The package contains the app skeleton only; you must supply target-compatible binaries
-# (pihole-FTL, php-cgi) for ARMv7 + glibc 2.15 and place them into the app after install,
-# or include them in rbw/content/opt/pihole/bin before building.
+# Bundles the official static-pie pihole-FTL ARMv7 binary (v6.9.1), which includes
+# its own DNS server, embedded web UI and API (no PHP/lighttpd needed).
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 RBW_DIR="$ROOT/rbw"
@@ -21,21 +20,22 @@ VERSION="$(python3 -c "import json; print(json.load(open('$RBW_DIR/package.json'
 ARCH="$(python3 -c "import json; print(json.load(open('$RBW_DIR/package.json'))['architecture'])")"
 NAME="pihole-seagate-personal-cloud-${VERSION}-${ARCH}.rbw"
 
+# Fetch/cached official ARMv7 pihole-FTL (SHA256-verified)
+bash "$RBW_DIR/build/fetch-ftl.sh"
+
 rm -rf "$STAGE_BASE"
 mkdir -p "$STAGE_DIR" "$OUT_DIR" "$CONTENT_TMP"
 
 # Build content.tar.gz
 cp -a "$RBW_DIR/content/." "$CONTENT_TMP/"
-
-# Include helper templates into app data defaults (optional)
-mkdir -p "$CONTENT_TMP/opt/pihole/share"
-cp -a "$ROOT/overlay" "$CONTENT_TMP/opt/pihole/share/overlay" 2>/dev/null || true
-cp -a "$ROOT/docs" "$CONTENT_TMP/opt/pihole/share/docs" 2>/dev/null || true
+mkdir -p "$CONTENT_TMP/opt/pihole/bin" "$CONTENT_TMP/opt/pihole/share"
+cp "${FTL_CACHE_DIR:-$ROOT/build/work/ftl}/pihole-FTL-armv7" "$CONTENT_TMP/opt/pihole/bin/pihole-FTL"
+cp "$CONTENT_TMP/etc/pihole/pihole.toml" "$CONTENT_TMP/opt/pihole/share/pihole.toml"
 
 # Normalize permissions/ownership to match the Plex RBW layout (root/root, 755 dirs, 644 files)
 find "$CONTENT_TMP" -type d -exec chmod 755 {} +
 find "$CONTENT_TMP" -type f -exec chmod 644 {} +
-chmod 755 "$CONTENT_TMP/etc/rc.local"
+chmod 755 "$CONTENT_TMP/etc/rc.local" "$CONTENT_TMP/opt/pihole/bin/pihole-FTL"
 
 tar --owner=0 --group=0 --numeric-owner -C "$CONTENT_TMP" -czf "$STAGE_DIR/content.tar.gz" .
 

@@ -14,22 +14,13 @@ This repository is an **experimental, unofficial** packaging/porting effort to r
 - Available tools: `bash`, `lighttpd`, `sqlite3`, `curl`, `wget`, `cron/crond`
 - Missing for stock Pi-hole: `php`/`php-cgi`, `dnsmasq` (FTL provides DNS), Pi-hole installer assumptions (Debian-like layout)
 
-## Why this is not a simple port
+## Key finding: Pi-hole v6 avoids the glibc 2.15 / PHP problem
 
-Pi-hole is a system of components, not a single binary:
-- **pihole-FTL** (DNS + API) — needs an ARMv7 build compatible with **glibc 2.15** (official prebuilt binaries may require a newer glibc).
-- **Web UI (AdminLTE) + API backend** — requires **PHP** behind `lighttpd`.
-- **Installer/scripts** — assume a supported distro, `systemd`, and standard paths.
-- **Boot integration** — must be wired into `initng` on this NAS.
+The official **pihole-FTL v6.9.1 ARMv7** release binary (`pihole-FTL-armv7`) is **static-pie linked**: no dynamic libraries, no `GLIBC_*` version requirements. It also embeds its **own web server (CivetWeb) and the full v6 Admin UI/API**, so **PHP and lighttpd are not needed**.
 
-## Recommended approach
+The RBW package therefore bundles that pinned official binary (SHA256-verified by `rbw/build/fetch-ftl.sh`) and runs inside Rainbow's chroot over the `trusty-lamp` rootfs.
 
-1. Cross-compile `pihole-FTL` on a Linux x86_64 host (WSL2 works) using an ARMv7 toolchain targeting glibc 2.15 (or as close/compatible as possible).
-2. Provide a compatible `php-cgi` (or a static build) for ARMv7/glibc 2.15.
-3. Install Pi-hole files into a NAS-local prefix (default: `/media/internal_1/pihole`) to avoid filling the small root filesystem.
-4. Configure `lighttpd` + `php-cgi` for the Admin UI.
-5. Add an `initng` service to start FTL on boot.
-6. Keep the stock NAS DNS/services intact where possible; bind Pi-hole carefully.
+Remaining work: create/populate the gravity database for real ad blocking, and move DNS from the safe test port 5354 to 53 once verified.
 
 ## Repository layout
 
@@ -42,34 +33,38 @@ Pi-hole is a system of components, not a single binary:
 
 ## RBW app package (Seagate Personal Cloud)
 
-The repo includes a Seagate `.rbw` package skeleton (same format used by Plex for this NAS) so it can be installed as an app.
+The `.rbw` package installs like Plex (App Manager → install from file). Since v0.2.0 it bundles the official static ARMv7 `pihole-FTL` v6.9.1 binary with the embedded web UI.
 
 ```bash
 # from WSL (Ubuntu) in this repo
 bash rbw/build/build-rbw.sh
 ```
 
-Output: `./pihole-seagate-personal-cloud-0.1.0-armv7.rbw` (en la raíz del repo). Usa `OUT_DIR=/ruta bash rbw/build/build-rbw.sh` para otro destino.
+Output: `./pihole-seagate-personal-cloud-0.2.0-armv7.rbw` (raíz del repo). Usa `OUT_DIR=/ruta bash rbw/build/build-rbw.sh` para otro destino.
 
-### ¿Es como instalar el de Plex?
+- Web UI: `http://<NAS>:8088/admin/`
+- DNS (initial safe test port): `<NAS>:5354` (53 free to be configured later)
+- Config: `/etc/pihole/pihole.toml` inside the chroot (installed from `rbw/content/etc/pihole/pihole.toml`)
+- Persistent data: `/data/pihole` inside the chroot = `<app>.data/` on the host
 
-**Instalar el paquete sí** (mismo método: App Manager > instalar desde archivo / sideload del `.rbw`).  
-**Hacer que Pi-hole funcione, no todavía**: este `.rbw` es un *esqueleto* de prueba. No incluye los binarios `pihole-FTL` ni `php-cgi` (deben compilarse para ARMv7 + glibc 2.15) ni los archivos web de AdminLTE. Por eso la instalación sirve para validar el paquete, pero faltan componentes para el servicio real.
-
-Pasos detallados (fase de prueba y fases siguientes): **`docs/RBW-PACKAGE.md`**.
+Pasos detallados: **`docs/RBW-PACKAGE.md`**.
 
 ## Status
 
-This repo currently provides the **porting plan, RBW package scaffold, build scaffolding, and install/config templates**. It does **not** ship Pi-hole/FTL/PHP binaries. You must build or supply compatible binaries for this exact target.
+- ✅ `.rbw` installs and starts via Rainbow (`depends: com.ubuntu.trusty-lamp-1.0`, `com.nasos.unicorn_api-7.0.0`), official Pi-hole icon.
+- ✅ Official static-pie `pihole-FTL` v6.9.1 ARMv7 bundled (embedded DNS + web UI + API, no PHP/lighttpd needed).
+- ⏳ Verify FTL starts on kernel 3.10, populate `gravity.db` for blocking, then switch DNS port 5354 → 53.
+
+Older docs (`docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `build/`) describe the initial v5/manual-install approach (PHP + lighttpd + cross-compile) kept for reference.
 
 ## Quick start (developer machine, WSL)
 
 ```bash
 # from WSL (Ubuntu) in this repo
-./build/build-ftl-armv7-glibc215.sh
+bash rbw/build/build-rbw.sh
 ```
 
-Then either build/install the RBW package (`docs/RBW-PACKAGE.md`) or use the manual installer (`docs/INSTALL.md`).
+See `docs/RBW-PACKAGE.md` for install/verification and `docs/INSTALL.md` for the alternative manual install.
 
 ## Upstream source / why this is not a fork
 

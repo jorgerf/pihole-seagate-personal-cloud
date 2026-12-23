@@ -1,0 +1,31 @@
+{
+  "name": {
+    "en": "Pi-hole"
+  },
+  "description_short": {
+    "en": "Pi-hole network-wide ad blocking (experimental port for Seagate Personal Cloud)."
+  },
+  "categories": [],
+  "publisher_contact": "https://github.com/jorgerf/pihole-seagate-personal-cloud",
+  "change_log": {
+    "en": "Experimental initial packaging for Seagate Personal Cloud (ARMv7, glibc 2.15)."
+  },
+  "description_long": {
+    "en": "Experimental unofficial port of Pi-hole for Seagate Personal Cloud. Provides DNS blocking (pihole-FTL) and Admin UI (lighttpd + php-cgi). Requires binaries built for ARMv7/glibc 2.15. Not supported by Pi-hole or Seagate."
+  },
+  "website_url": "https://github.com/jorgerf/pihole-seagate-personal-cloud",
+  "privacy_url": "",
+  "publication_date": "2026-12-23",
+  "publisher_name": "jorgerf (unofficial)",
+  "supported_languages": [
+    "en"
+  ],
+  "resources": {
+    "icons": {
+      "20": "resources/icons/icon-20.png",
+      "50": "resources/icons/icon-50.png",
+      "80": "resources/icons/icon-80.png"
+    }
+  },
+  "disclaimer": "Unofficial/experimental. Not affiliated with Pi-hole or Seagate. Use at your own risk."
+}

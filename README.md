@@ -1,6 +1,6 @@
 # Pi-hole for Seagate Personal Cloud (experimental port)
 
-This repository is an **experimental, unofficial** porting effort to run **Pi-hole (full, with web UI)** on the **Seagate Personal Cloud** (Marvell Armada 370, ARMv7).
+This repository is an **experimental, unofficial** packaging/porting effort to run **Pi-hole (full, with web UI)** on the **Seagate Personal Cloud** (Marvell Armada 370, ARMv7).
 
 > ⚠️ Not supported by Pi-hole or Seagate. Use at your own risk. This NAS is EOL and its firmware is a proprietary embedded Linux; a wrong change can break DNS or the device.
 
@@ -33,15 +33,29 @@ Pi-hole is a system of components, not a single binary:
 
 ## Repository layout
 
-- `docs/` — device notes, architecture, troubleshooting
+- `docs/` — device notes, architecture, upstream/source policy, RBW packaging
 - `build/` — build scripts (cross-compile FTL, package artifacts)
-- `install/` — on-device install scripts (manual, no official installer)
-- `overlay/` — config templates (`lighttpd`, initng, pihole)
-- `scripts/` — helper scripts (backup/restore, health checks)
+- `install/` — on-device manual install script (alternative to RBW)
+- `overlay/` — config templates (`lighttpd`, initng, pihole, php.ini)
+- `rbw/` — Seagate Personal Cloud `.rbw` app package skeleton + build script
+- `scripts/` — helper scripts (start/stop, watchdog, rollback)
+
+## RBW app package (Seagate Personal Cloud)
+
+The repo includes a Seagate `.rbw` package skeleton (same format used by Plex for this NAS) so it can be installed as an app.
+
+```bash
+# from WSL (Ubuntu) in this repo
+bash rbw/build/build-rbw.sh
+```
+
+Output: `build/out/pihole-seagate-personal-cloud-0.1.0-armv7.rbw`
+
+Important: the RBW does **not** bundle Pi-hole/FTL/PHP binaries. You must supply ARMv7 + glibc 2.15 compatible `pihole-FTL` and `php-cgi` (see `docs/RBW-PACKAGE.md`).
 
 ## Status
 
-This repo currently provides the **porting plan, build scaffolding, and install/config templates**. It does **not** ship Pi-hole/FTL/PHP binaries. You must build or supply compatible binaries for this exact target.
+This repo currently provides the **porting plan, RBW package scaffold, build scaffolding, and install/config templates**. It does **not** ship Pi-hole/FTL/PHP binaries. You must build or supply compatible binaries for this exact target.
 
 ## Quick start (developer machine, WSL)
 
@@ -50,7 +64,11 @@ This repo currently provides the **porting plan, build scaffolding, and install/
 ./build/build-ftl-armv7-glibc215.sh
 ```
 
-Then copy the produced artifacts to the NAS and run the on-device installer (see `docs/INSTALL.md`).
+Then either build/install the RBW package (`docs/RBW-PACKAGE.md`) or use the manual installer (`docs/INSTALL.md`).
+
+## Upstream source / why this is not a fork
+
+Pi-hole is split across multiple repos (FTL, web, core scripts) with coupled versions. This repo is an adaptation/packaging layer, not a fork of those codebases. See `docs/UPSTREAM.md` for the exact upstream sources and version-pinning guidance.
 
 ## Safety notes
 
@@ -60,4 +78,4 @@ Then copy the produced artifacts to the NAS and run the on-device installer (see
 
 ## License
 
-This project contains only original scripts/config/templates. Pi-hole components retain their upstream licenses when downloaded/built.
+This project's original scripts/config/templates are MIT-licensed (see `LICENSE`). Pi-hole upstream components retain their upstream licenses when downloaded/built/bundled.

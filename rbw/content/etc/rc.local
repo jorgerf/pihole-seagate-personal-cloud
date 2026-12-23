@@ -1,0 +1,94 @@
+#!/bin/bash
+
+APP_HOME="/opt/pihole"
+DATA_HOME="/data/pihole"
+PREFIX="$DATA_HOME"
+BIN="$APP_HOME/bin"
+FTL_BIN="$BIN/pihole-FTL"
+PHP_BIN="$BIN/php-cgi"
+LIGHTTPD_BIN="/usr/sbin/lighttpd"
+ADMIN_CONF="$PREFIX/etc/lighttpd.pihole.conf"
+FTL_PID="$PREFIX/var/run/pihole-FTL.pid"
+ADMIN_PID="$PREFIX/var/run/lighttpd-pihole.pid"
+LOG="$PREFIX/var/log/app.log"
+
+mkdir -p "$PREFIX/var/run" "$PREFIX/var/log" "$PREFIX/etc/pihole" "$PREFIX/var/run/php-sessions" "$PREFIX/var/run/tmp"
+
+export PATH="$BIN:/usr/bin:/bin:/usr/sbin:/sbin"
+
+start_ftl() {
+  if [ -x "$FTL_BIN" ]; then
+    if [ -f "$FTL_PID" ] && kill -0 "$(cat "$FTL_PID")" 2>/dev/null; then
+      echo "pihole-FTL already running"
+    else
+      echo "Starting pihole-FTL"
+      nohup "$FTL_BIN" >> "$PREFIX/var/log/pihole-FTL.log" 2>&1 &
+      echo $! > "$FTL_PID"
+    fi
+  else
+    echo "pihole-FTL binary not found/executable at $FTL_BIN"
+    echo "Place a glibc-2.15-compatible ARMv7 pihole-FTL binary in $BIN" >> "$LOG"
+  fi
+}
+
+start_admin() {
+  if [ -x "$PHP_BIN" ] && [ -f "$ADMIN_CONF" ] && [ -x "$LIGHTTPD_BIN" ]; then
+    if [ -f "$ADMIN_PID" ] && kill -0 "$(cat "$ADMIN_PID")" 2>/dev/null; then
+      echo "Admin UI already running"
+    else
+      echo "Starting Pi-hole Admin UI (lighttpd)"
+      "$LIGHTTPD_BIN" -f "$ADMIN_CONF" >> "$PREFIX/var/log/lighttpd-admin-start.log" 2>&1 &
+      echo $! > "$ADMIN_PID"
+    fi
+  else
+    echo "Admin UI not started (missing php-cgi, config, or lighttpd)"
+    echo "Missing admin components; check $BIN/php-cgi and $ADMIN_CONF" >> "$LOG"
+  fi
+}
+
+stop_pidfile() {
+  local name="$1" pidfile="$2"
+  if [ -f "$pidfile" ]; then
+    local pid
+    pid="$(cat "$pidfile")"
+    if kill -0 "$pid" 2>/dev/null; then
+      echo "Stopping $name ($pid)"
+      kill "$pid" 2>/dev/null || true
+      sleep 1
+      kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true
+    fi
+    rm -f "$pidfile"
+  fi
+}
+
+startme() {
+  echo "Starting Pi-hole (experimental Seagate Personal Cloud port)"
+  start_ftl
+  start_admin
+}
+
+stopme() {
+  echo "Stopping Pi-hole"
+  stop_pidfile "pihole-FTL" "$FTL_PID"
+  stop_pidfile "lighttpd-admin" "$ADMIN_PID"
+  # fallback
+  ps 2>/dev/null | grep "$FTL_BIN" | grep -v grep | awk '{print $1}' | xargs kill 2>/dev/null || true
+}
+
+case $1 in
+  start)
+    startme
+    ;;
+  stop)
+    stopme
+    ;;
+  restart)
+    stopme
+    startme
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    ;;
+esac
+
+exit 0

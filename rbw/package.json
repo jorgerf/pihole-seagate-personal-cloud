@@ -1,0 +1,41 @@
+{
+  "type": "application",
+  "id": "com.jorgerf.pihole",
+  "version": "0.1.0",
+  "architecture": "armv7",
+  "depends": [
+    "com.nasos.unicorn_api-7.0.0"
+  ],
+  "checksums": {
+    "content.tar.gz": "__CONTENT_SHA1__"
+  },
+  "internal_type": "normal",
+  "web_icons_path": {},
+  "web_screenshots_path": {},
+  "blocking_state": "not_blocked",
+  "settings": {},
+  "network_ports": {
+    "WEB_UI": 8088,
+    "DNS_TCP": 53,
+    "DNS_UDP": 53
+  },
+  "port_mapping": [],
+  "fixed_ports": [
+    "WEB_UI",
+    "DNS_TCP",
+    "DNS_UDP"
+  ],
+  "startup_mode": "auto",
+  "display_mode": "tab",
+  "redirect_mode": "custom",
+  "redirect_protocol": "http",
+  "redirect_path": "/admin/",
+  "user_data_access": false,
+  "private_data_access": true,
+  "products": {},
+  "is_processing": false,
+  "app_data": [
+    "/data/pihole"
+  ],
+  "force_broken": false
+}

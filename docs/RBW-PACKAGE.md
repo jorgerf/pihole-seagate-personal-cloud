@@ -125,6 +125,25 @@ Only after DNS works locally on the NAS, change your router/clients DNS to the N
 - Revert router DNS to previous resolver.
 - App data remains in `/data/pihole` unless you remove it manually.
 
+## How Rainbow installs a package (important)
+
+Rainbow does **not** run your app directly on the host root. It creates a directory per app (e.g. `/media/internal_1/rainbow/pihole-<hash>`), mounts `/proc`, `/sys`, `/dev/pts`, `/sys/fs/cgroup` and `<app>.data` on `/data`, and extracts the **root filesystem of the dependencies listed in `depends`** into the app's `.rw` layer. Then it runs inside a **chroot**:
+
+1. `/bin/sh -e /scripts/pre-install`
+2. `/etc/rc.local start` (or `stop`)
+3. `/bin/sh -e /scripts/post-install`, etc.
+
+Therefore `depends` **must include a base rootfs package** providing `/bin/sh`, `/bin/bash`, libc, etc. The known-good combination on this NAS (from the Plex package) is:
+
+```json
+"depends": [
+  "com.ubuntu.trusty-lamp-1.0",
+  "com.nasos.unicorn_api-7.0.0"
+]
+```
+
+`com.ubuntu.trusty-lamp-1.0` provides `/bin/sh` and `/bin/bash`; `com.nasos.unicorn_api-7.0.0` provides the NAS API. Without `com.ubuntu.trusty-lamp-1.0`, installation fails with `chroot: can't execute '/bin/sh': No such file or directory` and `INSTALL_ERROR`.
+
 ## Package format (based on Plex RBW)
 
 Observed structure:

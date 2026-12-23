@@ -1,9 +1,12 @@
 {
   "type": "application",
   "id": "com.jorgerf.pihole",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "architecture": "armv7",
-  "depends": [],
+  "depends": [
+    "com.ubuntu.trusty-lamp-1.0",
+    "com.nasos.unicorn_api-7.0.0"
+  ],
   "checksums": {
     "content.tar.gz": "__CONTENT_SHA1__"
   },

@@ -8,7 +8,7 @@
   "categories": [],
   "publisher_contact": "https://github.com/jorgerf/pihole-seagate-personal-cloud",
   "change_log": {
-    "en": "Bundled official pihole-FTL v6.9.1 (static ARMv7) + official web UI assets v6.6.2. Pre-built gravity.db (official Pi-hole v6 schema + initial blocklist) shipped in the package, with the info table fully seeded (updated, gravity_count, antigravity_count) so FTL does not log gravity SQL errors; DNS on port 53, UI on port 8088/admin/. Also ships /etc/pihole/versions so the API does not log missing-versions warnings."
+    "en": "Bundled official pihole-FTL v6.9.1 (static ARMv7) + official web UI assets v6.6.2. Pre-built gravity.db (official Pi-hole v6 schema + initial blocklist) shipped in the package, with the info table fully seeded (updated, gravity_count, antigravity_count) so FTL does not log gravity SQL errors; DNS on port 53, UI on port 8088/admin/. Also ships /etc/pihole/versions so the API does not log missing-versions warnings. Uninstall removes the whole /data/pihole and /etc/pihole trees."
   },
   "description_long": {
     "en": "Experimental unofficial port of Pi-hole v6 for Seagate Personal Cloud. Bundles the official static-pie ARMv7 pihole-FTL binary (v6.9.1, built-in CivetWeb server and API) plus the official Admin Web UI assets (v6.6.2), so no PHP or lighttpd is required. DNS listens on port 53 and the web UI on port 8088/admin/. Not supported by Pi-hole or Seagate."

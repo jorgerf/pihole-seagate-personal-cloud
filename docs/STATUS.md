@@ -13,6 +13,7 @@
 - v0.2.5 seeds the `info` table (`updated`) in the pre-built `gravity.db`, so FTL stops logging `gravity_updated()` SQL errors every second.
 - v0.2.5 also seeds `gravity_count` and `antigravity_count`, removing the remaining `gravityDB_count()` errors at startup.
 - v0.2.6 ships `/etc/pihole/versions` with the bundled component versions, so the API stops logging `Failed to read /etc/pihole/versions` warnings.
+- v0.2.7 makes `pre-remove` delete the whole `/data/pihole` and `/etc/pihole` trees (plus FTL runtime files in `/run`), and kills any FTL process left without a PID file. `rbw/test/test-pre-remove.sh` verifies the cleanup in a busybox chroot.
 
 ## Next work
 (none; verify on device: UI at `http://<NAS>:8088/admin/`, DNS on port 53, blocklist via nslookup)

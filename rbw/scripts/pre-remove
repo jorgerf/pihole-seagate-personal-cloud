@@ -23,9 +23,18 @@ if [ -x /etc/rc.local ]; then
   /etc/rc.local stop 2>/dev/null || true
 fi
 
-# Full cleanup: remove gravity.db (+wal/shm), FTL database, macvendor db,
-# logs and runtime files; also remove the chroot config and config_backups.
-rm -rf "$DATA_HOME/etc/pihole" "$DATA_HOME/var/log" "$DATA_HOME/var/run" /etc/pihole/pihole.toml /etc/pihole/pihole.toml.broken /etc/pihole/versions /etc/pihole/config_backups 2>/dev/null || true
+# Kill any pihole-FTL process that outlived the PID file (best effort)
+for comm in /proc/[0-9]*/comm; do
+  [ -r "$comm" ] || continue
+  if [ "$(cat "$comm" 2>/dev/null)" = "pihole-FTL" ]; then
+    proc="${comm#/proc/}"
+    kill "${proc%/comm}" 2>/dev/null || true
+  fi
+done
+
+# Full cleanup: /data/pihole is the app's declared app_data and /etc/pihole its
+# config dir, so remove both trees entirely (plus FTL runtime files in /run).
+rm -rf "$DATA_HOME" /etc/pihole /run/pihole-FTL.pid /run/pihole-FTL.port 2>/dev/null || true
 
 echo "Pi-hole FTL stopped and data cleaned up."
 

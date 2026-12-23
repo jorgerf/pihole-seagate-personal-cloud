@@ -48,11 +48,11 @@ OUT_DIR=/ruta/destino bash rbw/build/build-rbw.sh
 1. Build the RBW on WSL (downloads and verifies `pihole-FTL-armv7` v6.9.1):
    ```bash
    bash rbw/build/build-rbw.sh
-   # output: ./pihole-segate-personal-cloud-0.2.6-armv7.rbw (same folder as the command)
+   # output: ./pihole-segate-personal-cloud-0.2.7-armv7.rbw (same folder as the command)
    ```
 2. Open the Seagate Personal Cloud web manager UI.
 3. Go to **App Manager** install app manually / from file (sideload).
-4. Upload `pihole-seagate-personal-cloud-0.2.6-armv7.rbw`.
+4. Upload `pihole-seagate-personal-cloud-0.2.7-armv7.rbw`.
 
 Optional pre-check of the static binary on the NAS before installing:
 
@@ -87,7 +87,7 @@ The gravity.db is pre-bundled (official v6 schema + initial blocklist), so block
 
 - In the NAS App Manager, stop/remove the Pi-hole app (like any other app).
 - Or manually: `/etc/rc.local stop`
-- Uninstall also cleans gravity.db, logs, runtime and config (see `scripts/pre-remove`).
+- Uninstall also cleans gravity.db, logs, runtime and config (see `scripts/pre-remove`). You can verify the cleanup logic without a NAS: `bash rbw/test/test-pre-remove.sh` (needs Linux user namespaces + busybox).
 - Revert router DNS to previous resolver.
 
 ## How Rainbow installs a package (important)

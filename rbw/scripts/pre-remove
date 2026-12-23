@@ -25,7 +25,7 @@ fi
 
 # Full cleanup: remove gravity.db (+wal/shm), FTL database, macvendor db,
 # logs and runtime files; also remove the chroot config and config_backups.
-rm -rf "$DATA_HOME/etc/pihole" "$DATA_HOME/var/log" "$DATA_HOME/var/run" /etc/pihole/pihole.toml /etc/pihole/pihole.toml.broken /etc/pihole/config_backups 2>/dev/null || true
+rm -rf "$DATA_HOME/etc/pihole" "$DATA_HOME/var/log" "$DATA_HOME/var/run" /etc/pihole/pihole.toml /etc/pihole/pihole.toml.broken /etc/pihole/versions /etc/pihole/config_backups 2>/dev/null || true
 
 echo "Pi-hole FTL stopped and data cleaned up."
 

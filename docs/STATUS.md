@@ -12,6 +12,7 @@
 - v0.2.5 bundles a pre-built `gravity.db` (official Pi-hole v6 schema + initial blocklist of 6 ad domains) at `/opt/pihole/share/gravity.db`; `post-install` and `rc.local` copy it to `/data/pihole/etc/pihole/gravity.db` on first start.
 - v0.2.5 seeds the `info` table (`updated`) in the pre-built `gravity.db`, so FTL stops logging `gravity_updated()` SQL errors every second.
 - v0.2.5 also seeds `gravity_count` and `antigravity_count`, removing the remaining `gravityDB_count()` errors at startup.
+- v0.2.6 ships `/etc/pihole/versions` with the bundled component versions, so the API stops logging `Failed to read /etc/pihole/versions` warnings.
 
 ## Next work
 (none; verify on device: UI at `http://<NAS>:8088/admin/`, DNS on port 53, blocklist via nslookup)

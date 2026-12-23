@@ -22,6 +22,14 @@ startme() {
     echo "pihole-FTL binary not found/executable at $FTL_BIN" | tee -a "$LOG"
     return 1
   fi
+  # Ensure gravity.db exists before starting FTL (otherwise it logs errors every second)
+  GRAVITY_DB="$DATA_HOME/etc/pihole/gravity.db"
+  if [ ! -f "$GRAVITY_DB" ] && [ -f "$APP_HOME/share/gravity-schema.sql" ] && command -v sqlite3 >/dev/null 2>&1; then
+    mkdir -p "$(dirname "$GRAVITY_DB")"
+    sqlite3 "$GRAVITY_DB" < "$APP_HOME/share/gravity-schema.sql"
+    chmod 644 "$GRAVITY_DB" 2>/dev/null || true
+    echo "Created gravity database: $GRAVITY_DB"
+  fi
   if [ -f "$FTL_PID" ] && kill -0 "$(cat "$FTL_PID")" 2>/dev/null; then
     echo "pihole-FTL already running (PID $(cat "$FTL_PID"))"
     return 0
@@ -36,7 +44,7 @@ startme() {
     rm -f "$FTL_PID"
     return 1
   fi
-  echo "pihole-FTL started (PID $(cat "$FTL_PID")); UI on http://<NAS>:8088/admin/, DNS test port 5354"
+  echo "pihole-FTL started (PID $(cat "$FTL_PID")); UI on http://<NAS>:8088/admin/, DNS on port 53"
   return 0
 }
 

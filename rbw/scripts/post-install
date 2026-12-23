@@ -3,6 +3,7 @@ set -e
 
 DATA_HOME="/data/pihole"
 APP_HOME="/opt/pihole"
+SCHEMA_SQL="$APP_HOME/share/gravity-schema.sql"
 
 mkdir -p "$DATA_HOME/etc/pihole" "$DATA_HOME/var/log" "$DATA_HOME/var/run" \
          "$DATA_HOME/var/run/tmp" "$DATA_HOME/var/run/php-sessions"
@@ -11,6 +12,22 @@ mkdir -p "$DATA_HOME/etc/pihole" "$DATA_HOME/var/log" "$DATA_HOME/var/run" \
 if [ ! -f /etc/pihole/pihole.toml ] && [ -f "$APP_HOME/share/pihole.toml" ]; then
   mkdir -p /etc/pihole
   cp "$APP_HOME/share/pihole.toml" /etc/pihole/pihole.toml
+fi
+
+# Create pihole user/group if missing (avoids chown_pihole warnings in FTL)
+if ! id pihole >/dev/null 2>&1; then
+  useradd -r -s /bin/false pihole 2>/dev/null || true
+fi
+
+# Directory for config file rotation/backups (avoids copy_file Invalid argument)
+mkdir -p /etc/pihole/config_backups 2>/dev/null || true
+
+# Create gravity.db with v6 schema + initial blocklist on first install
+GRAVITY_DB="$DATA_HOME/etc/pihole/gravity.db"
+if [ ! -f "$GRAVITY_DB" ] && [ -f "$SCHEMA_SQL" ] && command -v sqlite3 >/dev/null 2>&1; then
+  mkdir -p "$(dirname "$GRAVITY_DB")"
+  sqlite3 "$GRAVITY_DB" < "$SCHEMA_SQL"
+  chmod 644 "$GRAVITY_DB" 2>/dev/null || true
 fi
 
 chmod +x "$APP_HOME/etc/rc.local" 2>/dev/null || true

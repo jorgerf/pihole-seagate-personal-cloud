@@ -3,9 +3,8 @@
 # Persistent data lives in /data/pihole (host: <app>.data).
 
 [dns]
-  # Safe test port: 53 is reserved for the NAS itself and 5353 is used by avahi (mDNS).
-  # Change to 53 once you point your router/clients to the NAS.
-  port = 5354
+  port = 53
+  upstreams = ["1.1.1.1", "8.8.8.8"]
   upstreams = ["1.1.1.1", "8.8.8.8"]
   CNAMEdeepInspect = false
 

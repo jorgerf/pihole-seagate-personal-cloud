@@ -1,11 +1,9 @@
 {
   "type": "application",
   "id": "com.jorgerf.pihole",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "architecture": "armv7",
-  "depends": [
-    "com.nasos.unicorn_api-7.0.0"
-  ],
+  "depends": [],
   "checksums": {
     "content.tar.gz": "__CONTENT_SHA1__"
   },
@@ -15,15 +13,11 @@
   "blocking_state": "not_blocked",
   "settings": {},
   "network_ports": {
-    "WEB_UI": 8088,
-    "DNS_TCP": 53,
-    "DNS_UDP": 53
+    "WEB_UI": 8088
   },
   "port_mapping": [],
   "fixed_ports": [
-    "WEB_UI",
-    "DNS_TCP",
-    "DNS_UDP"
+    "WEB_UI"
   ],
   "startup_mode": "auto",
   "display_mode": "tab",

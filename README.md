@@ -51,7 +51,12 @@ bash rbw/build/build-rbw.sh
 
 Output: `build/out/pihole-seagate-personal-cloud-0.1.0-armv7.rbw`
 
-Important: the RBW does **not** bundle Pi-hole/FTL/PHP binaries. You must supply ARMv7 + glibc 2.15 compatible `pihole-FTL` and `php-cgi` (see `docs/RBW-PACKAGE.md`).
+### ¿Es como instalar el de Plex?
+
+**Instalar el paquete sí** (mismo método: App Manager > instalar desde archivo / sideload del `.rbw`).  
+**Hacer que Pi-hole funcione, no todavía**: este `.rbw` es un *esqueleto* de prueba. No incluye los binarios `pihole-FTL` ni `php-cgi` (deben compilarse para ARMv7 + glibc 2.15) ni los archivos web de AdminLTE. Por eso la instalación sirve para validar el paquete, pero faltan componentes para el servicio real.
+
+Pasos detallados (fase de prueba y fases siguientes): **`docs/RBW-PACKAGE.md`**.
 
 ## Status
 

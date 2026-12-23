@@ -40,7 +40,7 @@ The `.rbw` package installs like Plex (App Manager install from file). Since v0.
 bash rbw/build/build-rbw.sh
 ```
 
-Output: `./pihole-segate-personal-cloud-0.2.4-armv7.rbw` (same folder where you run the command). Use `OUT_DIR=/ruta bash rbw/build/build-rbw.sh` for another destination.
+Output: `./pihole-segate-personal-cloud-0.2.5-armv7.rbw` (same folder where you run the command). Use `OUT_DIR=/ruta bash rbw/build/build-rbw.sh` for another destination.
 
 - Web UI: `http://<NAS>:8088/admin/`
 - DNS: `<NAS>:53`

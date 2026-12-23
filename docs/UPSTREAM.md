@@ -19,7 +19,7 @@ A single fork would not represent the full system. This port combines specific c
 - `rbw/build/build-rbw.sh`: reproducible `.rbw` builder with `root/root` permissions.
 - Historical v5 / manual-install scaffolding (`build/`, `overlay/`, `install/`) kept for reference.
 
-## Upstream artifacts used by the current RBW (v0.2.4)
+## Upstream artifacts used by the current RBW (v0.2.5)
 
 | Component | Upstream | Pinned version | SHA256 |
 |---|---|---|---|

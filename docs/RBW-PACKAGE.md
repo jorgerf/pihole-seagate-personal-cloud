@@ -10,7 +10,7 @@ This repo can produce a `.rbw` app package for Seagate Personal Cloud (the same 
 - Exposes the admin UI port (8088) as `WEB_UI`.
 - Bundles a pre-built `gravity.db` (official Pi-hole v6 schema + initial blocklist) so no manual DB population is needed.
 
-## Official components bundled (v0.2.4+)
+## Official components bundled (v0.2.5+)
 
 - `rbw/build/fetch-ftl.sh` downloads and SHA256-verifies the official **`pihole-FTL-armv7` v6.9.1** release from `pi-hole/FTL`:
   - ELF32 ARM EABI5 hard-float, **static-pie linked** (no `NEEDED` libraries, no `GLIBC_*` version requirement; works on kernel 3.10.72 despite host glibc 2.15 / chroot glibc 2.19).
@@ -47,11 +47,11 @@ OUT_DIR=/ruta/destino bash rbw/build/build-rbw.sh
 1. Build the RBW on WSL (downloads and verifies `pihole-FTL-armv7` v6.9.1):
    ```bash
    bash rbw/build/build-rbw.sh
-   # output: ./pihole-segate-personal-cloud-0.2.4-armv7.rbw (same folder as the command)
+   # output: ./pihole-segate-personal-cloud-0.2.5-armv7.rbw (same folder as the command)
    ```
 2. Open the Seagate Personal Cloud web manager UI.
 3. Go to **App Manager** install app manually / from file (sideload).
-4. Upload `pihole-segate-personal-cloud-0.2.4-armv7.rbw`.
+4. Upload `pihole-segate-personal-cloud-0.2.5-armv7.rbw`.
 
 Optional pre-check of the static binary on the NAS before installing:
 

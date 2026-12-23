@@ -230,3 +230,5 @@ INSERT OR IGNORE INTO adlist_by_group (adlist_id, group_id) SELECT id, 0 FROM ad
 INSERT OR IGNORE INTO client_by_group (client_id, group_id) SELECT id, 0 FROM client;
 
 COMMIT;
+INSERT INTO "info" VALUES('gravity_count', (SELECT COUNT(*) FROM vw_gravity));
+INSERT INTO "info" VALUES('antigravity_count', '0');

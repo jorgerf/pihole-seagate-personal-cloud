@@ -144,6 +144,16 @@ Therefore `depends` **must include a base rootfs package** providing `/bin/sh`, 
 
 `com.ubuntu.trusty-lamp-1.0` provides `/bin/sh` and `/bin/bash`; `com.nasos.unicorn_api-7.0.0` provides the NAS API. Without `com.ubuntu.trusty-lamp-1.0`, installation fails with `chroot: can't execute '/bin/sh': No such file or directory` and `INSTALL_ERROR`.
 
+## App icons
+
+The RBW uses `resources/icons/icon-20.png`, `icon-50.png`, `icon-80.png` (declared in `package-extra.json`). For this project they are generated from the **official Pi-hole favicon** (`pi-hole/web`, `img/favicons/android-chrome-192x192.png`, git blob `74da2e5dd84f1e25423519587659aaf7f07cc1cc`) by `rbw/build/fetch-official-icons.py`:
+
+```bash
+python3 rbw/build/fetch-official-icons.py
+```
+
+Rainbow copies these icons into `/var/lib/rainbow/resources/pihole-<hash>/icons/` and `/media/internal_1/rainbow/pihole-<hash>/resources/icons/` on install.
+
 ## Package format (based on Plex RBW)
 
 Observed structure:
